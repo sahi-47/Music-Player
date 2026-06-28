@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dante's MIX — Music Player</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <!-- ═══ LEFT PANEL — Now Playing ═══ -->
+  <div class="panel-player">
+
+    <div class="header">
+      <button class="header-back" onclick="history.back()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="15 18 9 12 15 6"/>
+        </svg>
+      </button>
+      <span class="header-title">Dante's MIX</span>
+      <button class="header-menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="21" y1="6"  x2="3" y2="6"/>
+          <line x1="17" y1="12" x2="3" y2="12"/>
+          <line x1="13" y1="18" x2="3" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Album Art -->
+    <div class="artwork-wrap">
+      <canvas id="mainArt" width="400" height="400"></canvas>
+      <div class="artwork-overlay"></div>
+    </div>
+
+    <!-- Visualizer -->
+    <div class="visualizer" id="visualizer"></div>
+
+    <!-- Track Info -->
+    <div class="track-info">
+      <div>
+        <div class="track-name"   id="trackName">Sunset Anthem</div>
+        <div class="track-artist" id="trackArtist">Mark Twain</div>
+      </div>
+      <button class="btn-like" id="likeBtn" onclick="toggleLike()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-wrap">
+      <div class="progress-bar-track" id="progressTrack" onclick="seekTo(event)">
+        <div class="progress-bar-fill" id="progressFill" style="width:55%">
+          <div class="progress-thumb"></div>
+        </div>
+      </div>
+      <div class="progress-times">
+        <span id="currentTime">07:22</span>
+        <span id="totalTime">12:36</span>
+      </div>
+    </div>
+
+    <!-- Playback Controls -->
+    <div class="controls">
+      <button class="ctrl-btn" id="shuffleBtn" onclick="toggleShuffle()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 3 21 3 21 8"/>
+          <line x1="4" y1="20" x2="21" y2="3"/>
+          <polyline points="21 16 21 21 16 21"/>
+          <line x1="15" y1="15" x2="21" y2="21"/>
+        </svg>
+      </button>
+
+      <button class="ctrl-btn" onclick="prevTrack()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="19 20 9 12 19 4 19 20"/>
+          <line x1="5" y1="19" x2="5" y2="5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button class="ctrl-play" id="playBtn" onclick="togglePlay()">
+        <svg id="playIcon" width="26" height="26" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+      </button>
+
+      <button class="ctrl-btn" onclick="nextTrack()">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 4 15 12 5 20 5 4"/>
+          <line x1="19" y1="5" x2="19" y2="19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <button class="ctrl-btn" id="repeatBtn" onclick="toggleRepeat()">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="17 1 21 5 17 9"/>
+          <path d="M3 11V9a4 4 0 0 1 4-4h14"/>
+          <polyline points="7 23 3 19 7 15"/>
+          <path d="M21 13v2a4 4 0 0 1-4 4H3"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Lyrics Toggle -->
+    <button class="lyrics-toggle">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="18 15 12 9 6 15"/>
+      </svg>
+      Show Lyrics
+    </button>
+
+    <!-- Volume -->
+    <div class="volume-row">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+      </svg>
+      <input class="volume-slider" type="range" min="0" max="100" value="72" id="volumeSlider">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+      </svg>
+    </div>
+
+  </div><!-- /panel-player -->
+
+  <!-- ═══ RIGHT PANEL — Playlist ═══ -->
+  <div class="panel-playlist">
+
+    <div class="playlist-header">
+      <h1 class="playlist-title">Dante's MIX</h1>
+      <button class="playlist-filter">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="21" y1="6"  x2="3" y2="6"/>
+          <line x1="17" y1="12" x2="3" y2="12"/>
+          <line x1="13" y1="18" x2="3" y2="18"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="playlist-subtitle">6 tracks · 58 min</div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Search in playlist…" oninput="filterTracks(this.value)">
+    </div>
+
+    <!-- Track List (rendered by JS) -->
+    <div class="tracks-list" id="tracksList"></div>
+
+    <!-- Mini Now-Playing Bar -->
+    <div class="mini-bar">
+      <div class="mini-art">
+        <canvas id="miniArt" width="92" height="92"></canvas>
+      </div>
+      <div class="mini-info">
+        <div class="mini-name"   id="miniName">Sunset Anthem</div>
+        <div class="mini-artist" id="miniArtist">Mark Twain</div>
+      </div>
+      <button class="mini-play" id="miniPlay" onclick="togglePlay()">
+        <svg id="miniIcon" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
+          <polygon points="5 3 19 12 5 21 5 3"/>
+        </svg>
+      </button>
+    </div>
+
+  </div><!-- /panel-playlist -->
+
+</div><!-- /app -->
+
+<script src="script.js"></script>
+</body>
+</html>
